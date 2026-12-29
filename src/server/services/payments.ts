@@ -129,11 +129,16 @@ export async function confirmPayment(reference: string, source: string): Promise
 
   // Successful at provider: validate amount and currency against what we asked for.
   if (v.amountKobo !== p.amountKobo || v.currency !== "NGN") {
+    const mismatch = `Amount/currency mismatch: got ${v.amountKobo} ${v.currency}`;
     await db.transaction(async (tx) => {
-      await tx
+      // Final: only the exact amount is ever accepted. FAILED takes it out of reconciliation, and the
+      // failureReason check means the callback, webhook and re-checks alert staff only once.
+      const upd = await tx
         .update(payment)
-        .set({ failureReason: `Amount/currency mismatch: got ${v.amountKobo} ${v.currency}`, raw: v.raw as never, updatedAt: new Date() })
-        .where(eq(payment.id, p.id));
+        .set({ status: "FAILED", failureReason: mismatch, raw: v.raw as never, updatedAt: new Date() })
+        .where(and(eq(payment.id, p.id), ne(payment.status, "SUCCESS"), sql`(${payment.status} = 'INITIALIZED' OR ${payment.failureReason} IS DISTINCT FROM ${mismatch})`))
+        .returning({ id: payment.id });
+      if (!upd.length) return;
       await audit(tx, { actorLabel: source, action: "payment.mismatch", entity: "payment", entityId: p.id, branchId: o0.branchId, data: { expected: p.amountKobo, got: v.amountKobo, currency: v.currency } });
       await notifyStaff(tx, {
         type: "payment.mismatch",
