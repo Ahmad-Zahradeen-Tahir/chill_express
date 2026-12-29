@@ -15,7 +15,7 @@ export default async function StaffLogin() {
         <Logo variant="white" className="h-12" />
         <div>
           <h1 className="font-display text-7xl font-extrabold uppercase leading-[0.9]">Management<br />portal</h1>
-          <p className="mt-4 max-w-sm text-white/85">Order approvals, kitchen workflow, menu, branches and analytics for Gombole Road and Lagos Street.</p>
+          <p className="mt-4 max-w-sm text-white/85">Order approvals, kitchen workflow, menu, branches and analytics for every Chill. Express branch.</p>
         </div>
         <p className="text-sm text-white/70">Authorised staff only. All actions are logged.</p>
       </div>

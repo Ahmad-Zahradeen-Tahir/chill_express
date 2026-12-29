@@ -118,6 +118,7 @@ export const MENU: SeedCategory[] = [
 export const BRANCHES = [
   { slug: "gombole-road", code: "GR", name: "Gombole Road" },
   { slug: "lagos-street", code: "LS", name: "Lagos Street" },
+  { slug: "baga-road", code: "BR", name: "Baga Road" },
 ];
 
 export const BUSINESS = {

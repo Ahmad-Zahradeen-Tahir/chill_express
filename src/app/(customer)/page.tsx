@@ -34,8 +34,8 @@ export default async function HomePage() {
       <section className="dots relative overflow-hidden bg-brand-orange">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-10 md:grid-cols-[1.1fr_1fr] md:pb-24 md:pt-16">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-red">
-              <MapPin className="size-4" /> Maiduguri · Gombole Road & Lagos Street
+            <p className="inline-flex items-center gap-2 rounded-2xl bg-white px-3 py-1 text-sm font-semibold text-brand-red">
+              <MapPin className="size-4 shrink-0" /> Maiduguri · {new Intl.ListFormat("en", { type: "conjunction" }).format(branches.map((b) => b.name))}
             </p>
             <h1 className="mt-5 font-display text-[clamp(3.5rem,11vw,7.5rem)] font-extrabold uppercase leading-[0.85] text-ink">
               Hungry?
