@@ -105,7 +105,7 @@ export function BranchPicker({ branches, selectedId, variant = "chip", prompt = 
               </div>
               <button onClick={close} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-ink/5" aria-label="Close"><X className="size-5" /></button>
             </div>
-            <p className="mb-4 text-sm text-ink-3">Both branches are in Maiduguri. Pick one to see its menu and what&apos;s in stock. You can change it any time from the top of the page.</p>
+            <p className="mb-4 text-sm text-ink-3">All our branches are in Maiduguri. Pick one to see its menu and what&apos;s in stock. You can change it any time from the top of the page.</p>
             <div className="space-y-3">
               {branches.map((b) => (
                 <button

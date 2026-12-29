@@ -33,7 +33,7 @@
 
 ## 4. CEO dashboard
 1. **Executive dashboard:** sales (verified payments), average order value, completed orders, pickup/delivery split, best sellers, branch comparison and orders by hour.
-2. Switch **Today / 7 days / 30 days / custom** and **All / Gombole Road / Lagos Street**.
+2. Switch **Today / 7 days / 30 days / custom** and **All / Baga Road / Gombole Road / Lagos Street**.
 3. Untick **Include demo data** to show that only real transactions remain. The order just placed is there.
 4. **Reports:** download the Sales report as PDF and the Order report as Excel.
 5. **Menu:** change a price (and change it back). It goes live immediately and is recorded in the audit log.

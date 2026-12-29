@@ -48,6 +48,38 @@ test("unavailable products cannot be ordered", async ({ browser }) => {
   await expect(sw).toContainText("Available");
 });
 
+test("a declined payment can't be retried once an item is sold out", async ({ browser }) => {
+  const customer = await browser.newPage();
+  await chooseBranch(customer, "Gombole Road");
+  await addSimple(customer, "Soda");
+  await checkout(customer, { type: "PICKUP" });
+  await simulatePay(customer, "failed");
+
+  const mgr = await browser.newPage();
+  await staffLogin(mgr, "gombole.manager@demo.chillexpress.local");
+  await mgr.goto("/admin/menu");
+  const sw = mgr.getByRole("listitem").filter({ hasText: /^Soda/ }).getByRole("switch", { name: "Gombole Road availability" });
+  await sw.click();
+  await expect(sw).toContainText("Sold out");
+  await expect(sw).toBeEnabled(); // saved
+  const pay = customer.getByRole("button", { name: /^Pay ₦1,500 with Paystack/ });
+  try {
+    await pay.click();
+    await expect(customer.getByText("Soda is currently unavailable at this branch. Please place a new order.")).toBeVisible();
+    expect(customer.url()).toContain("/order/");
+  } finally {
+    await sw.click(); // restore
+    await expect(sw).toContainText("Available");
+    await expect(sw).toBeEnabled();
+  }
+
+  // Back in stock: the same order can be paid.
+  await pay.click();
+  await customer.waitForURL(/simulated-payment/);
+  await simulatePay(customer, "success");
+  await expect(customer.getByText("Pending approval").first()).toBeVisible();
+});
+
 test("branch and role permissions are enforced on the server", async ({ browser, request }) => {
   // Anonymous
   const anon = await browser.newPage();

@@ -12,6 +12,44 @@ type R = { ok?: boolean; error?: string };
 const bool = (v: FormDataEntryValue | null) => v === "on";
 const hhmm = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+/**
+ * Adds a branch. It starts with online orders paused, so customers can't order (and pay) before it has staff.
+ * Products are available at a new branch by default (no branch_product row = available).
+ */
+export async function createBranch(_: R, form: FormData): Promise<R> {
+  const ctx = await requirePermission("branches.manage");
+  if (ctx.branchIds !== null) return { error: "Only company-wide administrators can add a branch" };
+  const p = z
+    .object({
+      name: z.string().trim().min(2, "Enter the branch name").max(60),
+      code: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "The order code must be 2 letters, e.g. GR"),
+      address: z.string().trim().max(200).optional(),
+      phone: z.string().trim().max(30).optional(),
+      deliveryFee: z.coerce.number().min(0).max(100000),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: p.error.issues[0].message };
+  const slug = p.data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  if (!slug) return { error: "Enter the branch name" };
+  const values = {
+    slug,
+    code: p.data.code,
+    name: p.data.name,
+    address: p.data.address || null,
+    phone: p.data.phone || null,
+    deliveryFeeKobo: Math.round(p.data.deliveryFee * 100),
+    acceptingOrders: false,
+  };
+  const created = await db.transaction(async (tx) => {
+    const [b] = await tx.insert(branch).values(values).onConflictDoNothing().returning({ id: branch.id });
+    if (b) await audit(tx, { actorUserId: ctx.userId, action: "branch.created", entity: "branch", entityId: b.id, branchId: b.id, data: values });
+    return b;
+  });
+  if (!created) return { error: "A branch with this name or order code already exists" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function saveBranch(branchId: string, _: R, form: FormData): Promise<R> {
   const ctx = await requirePermission("branches.manage", { branchId });
   const p = z

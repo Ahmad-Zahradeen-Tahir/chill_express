@@ -48,9 +48,9 @@ export function AnalyticsFilters({ branches, showDemoToggle }: { branches: { id:
         </div>
       )}
       {branches.length > 1 && (
-        <div className="flex rounded-full bg-white p-1 ring-1 ring-line">
+        <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-full bg-white p-1 ring-1 ring-line">
           {[{ id: "", name: "All branches" }, ...branches].map((x) => (
-            <button key={x.id} onClick={() => go({ b: x.id || null })} className={cn("rounded-full px-3 py-1.5 text-sm font-semibold", b === x.id ? "bg-brand-red text-white" : "text-ink-2 hover:bg-ink/5")}>
+            <button key={x.id} onClick={() => go({ b: x.id || null })} className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold", b === x.id ? "bg-brand-red text-white" : "text-ink-2 hover:bg-ink/5")}>
               {x.name}
             </button>
           ))}

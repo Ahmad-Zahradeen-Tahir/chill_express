@@ -1,6 +1,6 @@
 # Chill. Express — Ordering & Management Platform
 
-Online ordering (pickup and delivery, Paystack only), a staff operations portal and a CEO dashboard for **Chill. Express**, Maiduguri (Gombole Road and Lagos Street). All three interfaces share one Next.js app and one PostgreSQL database.
+Online ordering (pickup and delivery, Paystack only), a staff operations portal and a CEO dashboard for **Chill. Express**, Maiduguri (Gombole Road, Lagos Street and Baga Road). All three interfaces share one Next.js app and one PostgreSQL database.
 
 | Interface | URL | Who |
 |---|---|---|
@@ -32,11 +32,17 @@ All demo accounts use the password **`ChillDemo#2026`**. They are clearly marked
 | Central manager | `manager@demo.chillexpress.local` |
 | Branch manager, Gombole Road | `gombole.manager@demo.chillexpress.local` |
 | Branch manager, Lagos Street | `lagos.manager@demo.chillexpress.local` |
+| Branch manager, Baga Road | `baga.manager@demo.chillexpress.local` |
 | Cashier, Gombole Road | `gombole.cashier@demo.chillexpress.local` |
 | Cashier, Lagos Street | `lagos.cashier@demo.chillexpress.local` |
+| Cashier, Baga Road | `baga.cashier@demo.chillexpress.local` |
 | Customers | `customer1@demo.chillexpress.local` … `customer5@…` |
 
 Staff sign in at `/staff/login`. Before going live, delete or replace every demo account; `npm run db:reseed` wipes **all** data and reseeds.
+
+### Adding a branch
+
+On a database that already has data, the CEO adds the branch in Admin → Branches → "Add a branch" (don't reseed: it wipes everything). It starts with online orders paused. Assign its staff in Admin → Staff, then tick "Accepting online orders". All products are available there until marked sold out.
 
 ## Payments
 

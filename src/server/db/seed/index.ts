@@ -216,9 +216,10 @@ async function main() {
   }
 
   // ---- Demo accounts ----
-  const [gr, ls] = [
+  const [gr, ls, br] = [
     branches.find((b) => b.code === "GR")!,
     branches.find((b) => b.code === "LS")!,
+    branches.find((b) => b.code === "BR")!,
   ];
   const ceo = await createUser({
     name: "Demo CEO",
@@ -260,8 +261,20 @@ async function main() {
       role: "CASHIER",
       branch: ls,
     },
+    {
+      email: "baga.manager@demo.chillexpress.local",
+      name: "Demo Manager (Baga Road)",
+      role: "BRANCH_MANAGER",
+      branch: br,
+    },
+    {
+      email: "baga.cashier@demo.chillexpress.local",
+      name: "Demo Cashier (Baga Road)",
+      role: "CASHIER",
+      branch: br,
+    },
   ];
-  const staffIds: Record<string, string[]> = { [gr.id]: [], [ls.id]: [] };
+  const staffIds: Record<string, string[]> = { [gr.id]: [], [ls.id]: [], [br.id]: [] };
   for (const st of staff) {
     const id = await createUser({
       name: st.name,

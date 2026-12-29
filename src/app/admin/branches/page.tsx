@@ -3,7 +3,7 @@ import { db } from "@/server/db";
 import { branch, branchHours } from "@/server/db/schema";
 import { requireStaffPage } from "@/server/auth/guard";
 import { canAccessBranch } from "@/server/auth/permissions";
-import { saveBranch, saveBusinessSettings, saveHours } from "@/app/actions/branch-admin";
+import { createBranch, saveBranch, saveBusinessSettings, saveHours } from "@/app/actions/branch-admin";
 import { getSettings } from "@/server/services/site";
 import { DAY_NAMES, orderingBlockReason } from "@/server/services/branch-hours";
 import { ActionForm, Check } from "@/components/admin/forms";
@@ -17,7 +17,7 @@ export default async function BranchesAdmin() {
   return (
     <div>
       <h1 className="font-display text-5xl font-extrabold uppercase leading-none">Branches</h1>
-      <p className="text-sm text-ink-3">Both branches run on one platform. Addresses and hours are left blank until confirmed by the business.</p>
+      <p className="text-sm text-ink-3">All branches run on one platform. Addresses and hours are left blank until confirmed by the business.</p>
 
       {ctx.branchIds === null && (
         <Card className="mt-6 p-5">
@@ -27,6 +27,22 @@ export default async function BranchesAdmin() {
               <Field label="Phone (shown on website)"><Input name="phone" defaultValue={settings.phone} /></Field>
               <Field label="Instagram handle"><Input name="instagram" defaultValue={settings.instagram} /></Field>
               <Field label="Email (optional)"><Input name="email" type="email" defaultValue={settings.email ?? ""} /></Field>
+            </div>
+          </ActionForm>
+        </Card>
+      )}
+
+      {ctx.branchIds === null && (
+        <Card className="mt-6 p-5">
+          <h2 className="font-display text-2xl font-bold uppercase">Add a branch</h2>
+          <p className="text-sm text-ink-3">New branches start with online orders paused. Assign staff first, then tick “Accepting online orders” on the branch below.</p>
+          <ActionForm action={createBranch} className="mt-3" submitLabel="Add branch" successText="Branch added. Online orders are paused until you turn them on.">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Field label="Branch name"><Input name="name" required maxLength={60} /></Field>
+              <Field label="Order code (2 letters)" hint="Used in order references, e.g. CE-GR-7K3Q9P. Can't be changed later."><Input name="code" required maxLength={2} pattern="[A-Za-z]{2}" title="2 letters" className="uppercase" /></Field>
+              <Field label="Delivery fee (₦)"><Input name="deliveryFee" type="number" step="50" min="0" required /></Field>
+              <Field label="Address (optional)"><Input name="address" maxLength={200} /></Field>
+              <Field label="Branch phone (optional)"><Input name="phone" maxLength={30} /></Field>
             </div>
           </ActionForm>
         </Card>

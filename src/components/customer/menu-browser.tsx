@@ -57,7 +57,7 @@ export function MenuBrowser({ menu, branchSelected, orderingBlocked, initialCate
 
       {(needBranch || !branchSelected) && (
         <Alert tone="warn" className="mt-4">
-          <strong>Choose a branch first</strong> — tap the branch button at the top to pick Gombole Road or Lagos Street.
+          <strong>Choose a branch first</strong> — tap the branch button at the top to pick one.
         </Alert>
       )}
       {orderingBlocked && branchSelected && <Alert tone="error" className="mt-4">{orderingBlocked}</Alert>}

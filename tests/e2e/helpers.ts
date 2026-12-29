@@ -9,13 +9,13 @@ export const env = Object.fromEntries(
     .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
 );
 
-export async function chooseBranch(page: Page, name: "Gombole Road" | "Lagos Street") {
+export async function chooseBranch(page: Page, name: "Gombole Road" | "Lagos Street" | "Baga Road") {
   await page.goto("/menu");
   const dialog = page.getByRole("dialog", { name: "Choose a branch" });
   // First visit: the branch prompt opens by itself. Otherwise open it from the header.
   await expect(dialog)
     .toBeVisible({ timeout: 3000 })
-    .catch(() => page.getByRole("button", { name: /Choose branch|Gombole Road|Lagos Street/ }).first().click());
+    .catch(() => page.getByRole("button", { name: /Choose branch|Gombole Road|Lagos Street|Baga Road/ }).first().click());
   await dialog.getByRole("button", { name: new RegExp(name) }).click();
   await expect(page.getByText(`Ordering from ${name}`)).toBeVisible();
 }

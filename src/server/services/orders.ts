@@ -16,7 +16,7 @@ import { newTrackingToken, orderReference, sha256 } from "@/lib/ids";
 import { audit } from "./audit";
 import { loadCatalogForBranch } from "./catalog";
 import { orderingBlockReason } from "./branch-hours";
-import { priceCart, PricingError } from "./pricing-core";
+import { priceCart, priceLine, PricingError } from "./pricing-core";
 import { startPayment } from "./payments";
 import { ACTIVE_STATUSES } from "./order-state";
 
@@ -61,18 +61,24 @@ export class CheckoutError extends Error {
   }
 }
 
+/** Refuses the order if the branch is closed, not accepting orders, or doesn't offer this order type right now. */
+async function requireBranchAccepting(branchId: string, type: "PICKUP" | "DELIVERY") {
+  const b = await db.query.branch.findFirst({ where: eq(branch.id, branchId) });
+  if (!b) throw new CheckoutError("Please choose a branch.", "branchId");
+  const hours = await db.select().from(branchHours).where(eq(branchHours.branchId, b.id));
+  const blocked = orderingBlockReason(b, hours);
+  if (blocked) throw new CheckoutError(blocked, "branchId");
+  if (type === "PICKUP" && !b.pickupEnabled) throw new CheckoutError("Pickup is not available at this branch right now.", "type");
+  if (type === "DELIVERY" && !b.deliveryEnabled) throw new CheckoutError("Delivery is not available at this branch right now.", "type");
+  return b;
+}
+
 /**
  * Creates the order in AWAITING_PAYMENT using server-side prices only, then initializes payment.
  * Returns where to redirect the customer.
  */
 export async function createOrderAndStartPayment(input: CheckoutInput, customerUserId: string | null) {
-  const b = await db.query.branch.findFirst({ where: eq(branch.id, input.branchId) });
-  if (!b) throw new CheckoutError("Please choose a branch.", "branchId");
-  const hours = await db.select().from(branchHours).where(eq(branchHours.branchId, b.id));
-  const blocked = orderingBlockReason(b, hours);
-  if (blocked) throw new CheckoutError(blocked, "branchId");
-  if (input.type === "PICKUP" && !b.pickupEnabled) throw new CheckoutError("Pickup is not available at this branch right now.", "type");
-  if (input.type === "DELIVERY" && !b.deliveryEnabled) throw new CheckoutError("Delivery is not available at this branch right now.", "type");
+  const b = await requireBranchAccepting(input.branchId, input.type);
 
   const token = newTrackingToken();
   const created = await db.transaction(async (tx) => {
@@ -138,11 +144,27 @@ export async function createOrderAndStartPayment(input: CheckoutInput, customerU
   return { orderId: created.id, reference: created.reference, token, authorizationUrl: pay.authorizationUrl };
 }
 
-/** Retry payment for an order that has not been paid yet. */
+/**
+ * Retry payment for an order that has not been paid yet. The branch and items are checked again first, because
+ * a paid order can't be cancelled or refunded. The customer still pays the total from when the order was placed.
+ */
 export async function retryOrderPayment(orderId: string) {
   const o = await db.query.order.findFirst({ where: eq(order.id, orderId) });
   if (!o) throw new CheckoutError("Order not found");
   if (!["AWAITING_PAYMENT", "PAYMENT_FAILED"].includes(o.status)) throw new CheckoutError("This order can no longer be paid.");
+  await requireBranchAccepting(o.branchId, o.type);
+  const items = await db.select().from(orderItem).where(eq(orderItem.orderId, o.id));
+  const productIds = items.flatMap((i) => (i.productId ? [i.productId] : []));
+  const catalog = await loadCatalogForBranch(db, o.branchId, [...new Set(productIds)]);
+  for (const i of items) {
+    if (!i.productId) throw new CheckoutError(`${i.productName} is no longer on the menu. Please place a new order.`, "items");
+    try {
+      priceLine(catalog.get(i.productId), { productId: i.productId, optionIds: i.options.map((x) => x.optionId), quantity: i.quantity });
+    } catch (e) {
+      if (e instanceof PricingError) throw new CheckoutError(`${e.message} Please place a new order.`, "items");
+      throw e;
+    }
+  }
   return startPayment({ orderId: o.id, purpose: "ORDER", amountKobo: o.totalKobo });
 }
 

@@ -14,7 +14,7 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: { default: "Chill. Express — Order online · Maiduguri", template: "%s · Chill. Express" },
-  description: "Order shawarma, burgers, loaded fries and drinks from Chill. Express, Maiduguri. Pickup or delivery from Gombole Road and Lagos Street.",
+  description: "Order shawarma, burgers, loaded fries and drinks from Chill. Express, Maiduguri. Pickup or delivery from our branches across Maiduguri.",
   icons: { icon: "/images/brand/logo-mark.png" },
 };
 
